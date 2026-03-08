@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react";
+import useKeydown from "./hooks/useKeydown";
 import Count from "./Count";
 import ButtonContainer from "./ButtonContainer";
 import CountButton from "./CountButton";
@@ -9,9 +10,10 @@ export default function Card() {
   const [count, setCount] = useState(0);
   const locked = count === 5 ? true : false;
 
-  const handleIncrement = () => {
+  const handleIncrement = useCallback(() => {
     setCount((prev) => Math.min(prev + 1, 5));
-  };
+  }, []);
+
   const handleDecrement = () => {
     setCount((prev) => Math.max(prev - 1, 0));
   };
@@ -19,24 +21,26 @@ export default function Card() {
     setCount(0);
   };
 
-  useEffect(() => {
-    const handleKeydown = (event) => {
-      if (event.code === "Space") {
-        const newCount = count + 1;
-        if (newCount > 5) {
-          setCount(5);
-          return;
-        }
-        setCount(newCount);
-      }
-    };
+  useKeydown("Space", handleIncrement);
 
-    window.addEventListener("keydown", handleKeydown);
+  // useEffect(() => {
+  //   const handleKeydown = (event) => {
+  //     if (event.code === "Space") {
+  //       const newCount = count + 1;
+  //       if (newCount > 5) {
+  //         setCount(5);
+  //         return;
+  //       }
+  //       setCount(newCount);
+  //     }
+  //   };
 
-    return () => {
-      window.removeEventListener("keydown", handleKeydown);
-    };
-  }, [count]);
+  //   window.addEventListener("keydown", handleKeydown);
+
+  //   return () => {
+  //     window.removeEventListener("keydown", handleKeydown);
+  //   };
+  // }, [count]);
 
   return (
     <div className={`card ${locked ? "card--limit" : ""}`}>
